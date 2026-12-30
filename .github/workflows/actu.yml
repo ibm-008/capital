@@ -1,0 +1,37 @@
+name: Actualités de Capital
+on:
+  schedule:
+    - cron: "47 5 * * *"   # 6 h 47 à Lagos
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer les actualités
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIFY: ${{ github.event_name != 'push' && '1' || '0' }}
+          SITE_URL: https://ibm-008.github.io/capital
+        run: python3 fetch_news.py
+      - name: Rassembler le site
+        run: mkdir site && cp index.html style.css *.js news.json site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
