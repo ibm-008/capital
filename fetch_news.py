@@ -1,5 +1,5 @@
 """Prépare news.json chaque matin : flux RSS -> sélection et résumés par Gemini -> notification ntfy."""
-import os, re, json, html, datetime, urllib.request, urllib.parse
+import os, re, json, html, hashlib, datetime, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
@@ -118,7 +118,7 @@ def main():
         news = [{"cat": "Économie France", "title": a["title"], "text": a["desc"], "why": "", "url": a["url"]}
                 for a in items[::max(1, len(items) // 15)][:15]]
     for k, n in enumerate(news, 1):
-        n["date"], n["id"] = TODAY, f"{TODAY}-{k:02d}"
+        n["date"], n["id"] = TODAY, f"{TODAY}-{k:02d}-{hashlib.md5(n['url'].encode()).hexdigest()[:8]}"
     try:
         old = json.loads(get(f"{SITE}/news.json?t={int(NOW.timestamp())}"))
     except Exception:
