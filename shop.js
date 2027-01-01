@@ -14,7 +14,7 @@ const has=k=>!XT[k]||prem()||S.owned['theme-'+k];
 if(S.xtheme&&has(S.xtheme))S.theme=S.xtheme;
 const look0=setLook;setLook=function(k,v){if(k==='theme'){if(!has(v))return openShop();S.xtheme=XT[v]?v:''}look0(k,v)};
 const hdr0=hdr;hdr=function(){if(prem())S.hearts=5;hdr0();if(prem())document.querySelector('#top .brand').textContent='Capital+'};
-const me0=me;me=function(){me0();$('view').insertAdjacentHTML('beforeend',`<h2>Boutique</h2><button class="card" onclick="openShop()"><h3>${prem()?'Capital+ activé':'Boutique et Capital+'}</h3><span class="mut">${S.coins} pièces · thèmes exclusifs, cœurs, gel de flamme</span></button><p class="mut">Version ${VERSION} : ${NEWS_OF_VERSION.join(' · ')}</p>`)};
+const me0=me;me=function(){me0();const x=$('mx');if(x)x.insertAdjacentHTML('beforeend',`<h2>Boutique</h2><button class="card" onclick="openShop()"><h3>${prem()?'Capital+ activé':'Boutique et Capital+'}</h3><span class="mut">${S.coins} pièces · thèmes exclusifs, cœurs, gel de flamme</span></button><p class="mut">Version ${VERSION} : ${NEWS_OF_VERSION.join(' · ')}</p>`)};
 function openShop(msg=''){const item=(t,d,btn)=>`<div class="card"><h3>${t}</h3><p class="mut">${d}</p>${btn}</div>`;
  const buyBtn=(id,p,done)=>done?'<b>Obtenu</b>':`<button class="pill" data-buy="${id}" ${S.coins<p?'disabled style="opacity:.45"':''}>${p} pièces</button>`;
  sheet('shop',`<h1>Boutique</h1><p class="mut">${S.coins} pièces gagnées en jouant.</p>${msg?`<div class="card"><b>${msg}</b></div>`:''}`

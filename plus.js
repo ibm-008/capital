@@ -14,18 +14,28 @@ function draw(o){const x={...S.av2,...o},a={randomizeIds:true};for(const k in x)
  for(const k of ['top','facialHair','accessories']){a[k+'Probability']=x[k]==='none'?0:100;if(x[k]==='none')delete a[k]}return avatar(a)}
 function person(p,mood='ok'){const me=p===S.av,o=me?{}:{facialHair:'none',accessories:'none',eyes:'default',eyebrows:'defaultNatural',mouth:'default',...NPC[p.n]};
  if(mood==='happy')Object.assign(o,{eyes:'happy',mouth:'smile'});if(mood==='angry')Object.assign(o,{eyebrows:'angryNatural',mouth:'serious'});return draw(o)}
-let avTab='top';
-function me(){const names={top:'Coiffure',clothing:'Tenue',skinColor:'Peau',facialHair:'Barbe',eyes:'Yeux',eyebrows:'Sourcils',mouth:'Bouche',accessories:'Accessoires'};
- const colors=k=>`<div class="pills">${COL[k].map(c=>`<button class="sw ${S.av2[k]===c?'on':''}" style="background:#${c}" aria-label="Couleur ${c}" onclick="setLookAv('${k}','${c}')"></button>`).join('')}</div>`;
- const grid=k=>`<div class="avgrid">${OPT[k].map(([v,n])=>`<button class="avopt ${S.av2[k]===v?'on':''}" onclick="setLookAv('${k}','${v}')">${draw({[k]:v})}<span>${n}</span></button>`).join('')}</div>`;
- let body=avTab==='skinColor'?colors('skinColor'):grid(avTab);
- if(avTab==='top')body=(['hijab','turban','hat','winterHat1','winterHat02'].includes(S.av2.top)?'<b>Couleur du couvre-chef</b>'+colors('hatColor'):'<b>Couleur des cheveux</b>'+colors('hairColor'))+body;
- if(avTab==='clothing')body='<b>Couleur</b>'+colors('clothesColor')+body+(S.av2.clothing==='graphicShirt'?'<b>Motif</b>'+grid('clothingGraphic'):'');
- if(avTab==='facialHair')body+='<b>Couleur</b>'+colors('facialHairColor');
- if(avTab==='accessories')body+='<b>Couleur</b>'+colors('accessoriesColor');
- $('view').innerHTML=`<h1>Moi</h1><div class="avhero">${draw({})}</div><div class="pills scroll">${Object.entries(names).map(([k,n])=>`<button class="pill ${avTab===k?'on':''}" onclick="avTab='${k}';redraw()">${n}</button>`).join('')}</div><div class="card">${body}</div>
- <button class="card" onclick="openStreak()"><h3>Ma série et mes statistiques</h3><span class="mut">${S.streak} jour(s) · record ${S.best||S.streak}</span></button>
- <h2>Thème de l’application</h2><div class="grid">${Object.entries(THEMES).map(([k,t])=>`<button class="btn ${S.theme===k?'p':''}" style="margin:0" onclick="setLook('theme','${k}')">${t[0]}</button>`).join('')}</div><div class="grid" style="margin-top:8px">${[['light','Clair'],['dark','Sombre']].map(m=>`<button class="btn ${S.mode===m[0]?'p':''}" onclick="setLook('mode','${m[0]}')">${m[1]}</button>`).join('')}</div>`}
+let avTab='top',meTab='perso';
+const AVTABS={top:'Coiffure',clothing:'Tenue',skinColor:'Peau',facialHair:'Barbe',eyes:'Yeux',eyebrows:'Sourcils',mouth:'Bouche',accessories:'Lunettes'};
+function me(){
+ const colors=(k,t)=>`<p class="avt">${t}</p><div class="swrow">${COL[k].map(c=>`<button class="sw ${S.av2[k]===c?'on':''}" style="background:#${c}" aria-label="${t} ${c}" aria-pressed="${S.av2[k]===c}" onclick="setLookAv('${k}','${c}')"></button>`).join('')}</div>`;
+ const grid=(k,t)=>`<p class="avt">${t}</p><div class="avgrid">${OPT[k].map(([v,n])=>`<button class="avopt ${S.av2[k]===v?'on':''}" aria-pressed="${S.av2[k]===v}" onclick="setLookAv('${k}','${v}')">${draw({[k]:v})}<span>${n}</span></button>`).join('')}</div>`;
+ const seg=`<div class="seg">${[['perso','Personnage'],['stats','Progrès'],['set','Réglages']].map(([k,n])=>`<button class="${meTab===k?'on':''}" onclick="setMe('${k}')">${n}</button>`).join('')}</div>`;
+ let h='';
+ if(meTab==='perso'){
+  const k=avTab;
+  let body=k==='skinColor'?colors('skinColor','Couleur de peau'):'';
+  if(k==='top')body=(['hijab','turban','hat','winterHat1','winterHat02'].includes(S.av2.top)?colors('hatColor','Couleur du couvre-chef'):S.av2.top==='none'?'':colors('hairColor','Couleur des cheveux'));
+  if(k==='clothing')body=colors('clothesColor','Couleur')+(S.av2.clothing==='graphicShirt'?grid('clothingGraphic','Motif'):'');
+  if(k==='facialHair'&&S.av2.facialHair!=='none')body=colors('facialHairColor','Couleur');
+  if(k==='accessories'&&S.av2.accessories!=='none')body=colors('accessoriesColor','Couleur');
+  if(k!=='skinColor')body+=grid(k,AVTABS[k]);
+  h=`<div class="avtop"><div class="avrow"><div class="avmini">${draw({})}</div><button class="pill" onclick="randomAv()">Au hasard</button></div><div class="avtabs">${Object.entries(AVTABS).map(([t,n])=>`<button class="${k===t?'on':''}" onclick="setAvTab('${t}')">${n}</button>`).join('')}</div></div><div class="card">${body}</div>`}
+ else if(meTab==='stats')h=`<button class="card" onclick="openStreak()"><h3>Ma série et mes statistiques</h3><span class="mut">${S.streak} jour(s) · record ${S.best||S.streak} · quêtes, calendrier, réussite</span></button><div id="mx"></div>`;
+ else h=`<p class="avt">Thème</p><div class="grid">${Object.entries(THEMES).map(([k,t])=>`<button class="btn thm ${S.theme===k?'p':''}" onclick="setLook('theme','${k}')"><i style="background:${t[1][5]}"></i>${t[0]}${typeof has==='function'&&!has(k)?' · boutique':''}</button>`).join('')}</div><p class="avt">Affichage</p><div class="seg">${[['light','Clair'],['dark','Sombre']].map(m=>`<button class="${S.mode===m[0]?'on':''}" onclick="setLook('mode','${m[0]}')">${m[1]}</button>`).join('')}</div>`;
+ $('view').innerHTML=`<h1 class="meh">Moi</h1>${seg}${h}`}
+function setMe(k){meTab=k;me();scrollTo(0,0)}
+function setAvTab(k){avTab=k;me();scrollTo(0,0)}
+function randomAv(){const pick=l=>l[Math.floor(Math.random()*l.length)];for(const k in OPT)S.av2[k]=pick(OPT[k])[0];for(const k in COL)S.av2[k]=pick(COL[k]);save();redraw()}
 function setLookAv(k,v){S.av2={...S.av2,[k]:v};save();redraw()}
 /* ===== flamme, quêtes, statistiques ===== */
 const key=(n=0)=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleDateString('sv')};

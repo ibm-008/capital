@@ -128,15 +128,15 @@ function openGame(seed,ranked){const run=ranked&&S.lrun&&S.lrun.week===seed?S.lr
  if(run){let i=0;while(G.g.day<run.day&&!G.g.over){while(i<G.a.length&&G.a[i][0]<=G.g.day){act(G.g,[G.a[i][1],String(G.a[i][2])]);i++}G.g.ev=null;tick(G.g)}
   while(i<G.a.length){act(G.g,[G.a[i][1],String(G.a[i][2])]);i++}if(EVS[G.g.day]&&!G.a.some(x=>x[0]===G.g.day&&x[1]==='e'))G.g.ev=G.g.day;G.intro=false}
  let el=$('game');if(!el){el=document.createElement('div');el.id='game';document.body.appendChild(el);el.addEventListener('click',onGame)}
- el.innerHTML='';el.hidden=false;document.body.style.overflow='hidden';clearInterval(clock);clock=setInterval(beat,250);G.n=0;draw()}
+ el.innerHTML='';el.hidden=false;document.body.style.overflow='hidden';clearInterval(clock);clock=setInterval(beat,250);G.n=0;drawGame()}
 function closeGame(){clearInterval(clock);G=null;if($('game'))$('game').hidden=true;document.body.style.overflow='';render()}
 // 4 battements = 1 jour en vitesse normale, 2 en vitesse rapide
 function beat(){if(!G||!G.speed||G.g.over||G.g.ev||document.hidden)return;if(++G.n<(G.speed===2?2:4))return;G.n=0;
- tick(G.g);G.pops=G.g.fx;if(G.g.day%5===0||G.g.ev)saveRun();if(G.g.over)finish();draw()}
-function doAct(t,x){const g=G.g,day=g.day;if(G.a.length>=MAXA&&t!=='e')return;if(act(g,[t,x])){G.a.push([day,t,x]);saveRun()}draw()}
+ tick(G.g);G.pops=G.g.fx;if(G.g.day%5===0||G.g.ev)saveRun();if(G.g.over)finish();drawGame()}
+function doAct(t,x){const g=G.g,day=g.day;if(G.a.length>=MAXA&&t!=='e')return;if(act(g,[t,x])){G.a.push([day,t,x]);saveRun()}drawGame()}
 function onGame(e){const b=e.target.closest('[data-do]');if(!b||!G)return;const[t,...r]=b.dataset.do.split('|'),x=r.join('|');
- if(t==='speed'){G.speed=+x;G.intro=false;draw()}
- else if(t==='tab'){G.tab=x;draw()}
+ if(t==='speed'){G.speed=+x;G.intro=false;drawGame()}
+ else if(t==='tab'){G.tab=x;drawGame()}
  else if(t==='quit'){saveRun();closeGame()}
  else doAct(t,x)}
 function coach(g){const L=g.lost,open=Object.keys(CH_AD).filter(k=>g.ads[k]);
@@ -165,7 +165,7 @@ function bilan(g){const h=g.hist,min=Math.min(0,...h),max=Math.max(1,...h),pt=h.
  <h3>D’où viennent les clients</h3>${bars([['Bouche-à-oreille',g.src.bouche[0],g.src.bouche[0]]].concat(Object.entries(CH_AD).map(([k,c])=>[c[0],g.src[k][0],g.src[k][0]])))}
  <h3>Pourquoi des clients repartent</h3>${bars([['Trop cher',g.lost.prix],['Trop d’attente',g.lost.attente],['Salle pleine',g.lost.place],['Pas le niveau',g.lost.niveau]].map(([n,v])=>[n,v,v,'var(--ko)']))}
  <h3>Dépenses</h3>${bars([['Salaires',g.costs.salaires],['Publicité',g.costs.pub],['Loyer',g.costs.loyer],['Autres',g.costs.autres]].map(([n,v])=>[n,v,money(v),'var(--mute)']))}`}
-function draw(){const g=G.g,el=$('game');if(g.over)return;
+function drawGame(){const g=G.g,el=$('game');if(g.over)return;
  const month=Math.min(6,Math.floor(g.day/30)+1),ev=g.ev&&EVS[g.ev];
  morph(el,`<div class="gtop"><button class="pill" data-do="quit">Quitter</button><span class="mut">${G.ranked?'Classée':'Entraînement'} · mois ${month} · jour ${g.day}/${DAYS}</span><div class="gbtns">${[['0','II'],['1','▶'],['2','▶▶']].map(([v,t])=>`<button class="pill ${G.speed===+v?'on':''}" data-do="speed|${v}">${t}</button>`).join('')}</div></div>
  <div class="bar"><i style="width:${100*g.day/DAYS}%"></i></div>
